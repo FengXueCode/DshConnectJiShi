@@ -149,6 +149,8 @@
           context: lastContext || null,
         }),
       )
+      /* 连上后重新向沙箱要一次上下文，保证 DSH 侧拿到当前文件 / 页面 / 选区 */
+      parent.postMessage({ pluginMessage: { type: 'ui-ready' } }, '*')
     }
 
     socket.onmessage = function (event) {
