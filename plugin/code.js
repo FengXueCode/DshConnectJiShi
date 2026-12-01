@@ -10,7 +10,7 @@
 var FORMAT = 'jsdesign-snapshot/1'
 var DEFAULTS = { maxDepth: 40, maxCharacters: 2000 }
 
-jsDesign.showUI(__html__, { width: 360, height: 330 })
+jsDesign.showUI(__html__, { width: 380, height: 470 })
 
 jsDesign.ui.onmessage = function (msg) {
   if (!msg || typeof msg !== 'object') return
