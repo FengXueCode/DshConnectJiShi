@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "JsDesign bridge",
+    "description": "Export the selected js.design canvas layers as a fixed jsdesign-snapshot/1 format so DSH can generate or modify pages using the design as context",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+	"name": "即时设计桥",
+	"id": "dsh-jsdesign-bridge",
+	"api": "1.0.0",
+	"main": "code.js",
+	"ui": "ui.html"
+}

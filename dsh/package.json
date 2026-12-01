@@ -1,0 +1,31 @@
+{
+  "name": "@local/jsdesign-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "即时设计（js.design）桥：把画布选区导出为 jsdesign-snapshot/1，供 DSH 以设计稿为上下文生成/修改页面",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "format.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "docs",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

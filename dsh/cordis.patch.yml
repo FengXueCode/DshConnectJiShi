@@ -1,0 +1,4 @@
+- insert:
+    - id: jsdesign-bridge
+      name: '@local/jsdesign-bridge'
+      config: {}

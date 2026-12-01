@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "即时设计桥",
+    "description": "把 js.design 画布选区导出为固定格式（jsdesign-snapshot/1）快照，供 DSH 以即时设计为上下文生成或修改页面",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>即时设计桥</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1f2329;
+        --muted: #8a9099;
+        --line: #e6e8eb;
+        --accent: #2f6bff;
+        --ok: #1f9d55;
+        --bad: #d64541;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px;
+        font: 12px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      h1 { margin: 0; font-size: 13px; font-weight: 600; }
+      .row { display: flex; align-items: center; gap: 6px; }
+      .muted { color: var(--muted); }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: #c4c8ce; flex: none; }
+      .dot.on { background: var(--ok); }
+      .dot.off { background: var(--bad); }
+      .field { display: flex; flex-direction: column; gap: 4px; }
+      input {
+        width: 100%;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font: inherit;
+        background: transparent;
+        color: inherit;
+      }
+      .list {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px;
+        font-size: 11px;
+      }
+      .item { padding: 2px 0; border-bottom: 1px dashed var(--line); }
+      .item:last-child { border-bottom: 0; }
+      .item b { font-weight: 600; }
+      .meta { color: var(--muted); }
+      .warn { color: var(--bad); word-break: break-all; }
+    </style>
+  </head>
+  <body>
+    <h1>即时设计桥</h1>
+    <div class="row">
+      <span id="dot" class="dot"></span>
+      <span id="status">正在连接 DSH…</span>
+    </div>
+    <div class="field">
+      <span class="muted">DSH 插件端口</span>
+      <input id="port" type="number" min="1" max="65535" placeholder="38460" />
+    </div>
+    <div class="field">
+      <span class="muted">当前选区（点击刷新）</span>
+      <div id="list" class="list">读取中…</div>
+    </div>
+    <div class="row" style="justify-content: space-between">
+      <button id="refresh" type="button">刷新选区</button>
+      <span id="hint" class="meta">在画布中选中图层即可</span>
+    </div>
+    <script>
+;(function () {
+  'use strict'
+
+  var dot = document.getElementById('dot')
+  var statusText = document.getElementById('status')
+  var list = document.getElementById('list')
+  var hint = document.getElementById('hint')
+  var portInput = document.getElementById('port')
+  var refresh = document.getElementById('refresh')
+
+  var socket = null
+  var connected = false
+  var retryTimer = null
+  var sandboxReady = false
+  var pending = []
+  var lastContext = null
+
+  var savedPort = ''
+  try {
+    savedPort = localStorage.getItem('jsdesign-bridge-port') || ''
+  } catch (_) {
+    /* ignore */
+  }
+  portInput.value = savedPort || '38460'
+
+  portInput.addEventListener('change', function () {
+    var value = String(portInput.value || '').trim()
+    if (!/^\d+$/.test(value)) {
+      portInput.value = savedPort || '38460'
+      return
+    }
+    try {
+      localStorage.setItem('jsdesign-bridge-port', value)
+    } catch (_) {
+      /* ignore */
+    }
+    savedPort = value
+    if (socket) socket.close(4001, 'port changed')
+    connect()
+  })
+
+  refresh.addEventListener('click', function () {
+    if (!sandboxReady) {
+      hint.textContent = '画布还没准备好'
+      return
+    }
+    parent.postMessage({ pluginMessage: { type: 'ui-ready' } }, '*')
+  })
+
+  /* ----------------------------- WebSocket ----------------------------- */
+
+  function connect() {
+    var port = String(portInput.value || savedPort || '38460').trim()
+    clearTimeout(retryTimer)
+    setStatus('idle', '正在连接 127.0.0.1:' + port + '…')
+    try {
+      socket = new WebSocket('ws://127.0.0.1:' + port)
+    } catch (err) {
+      setStatus('off', '无法创建连接：' + err.message)
+      scheduleRetry()
+      return
+    }
+
+    socket.onopen = function () {
+      connected = true
+      setStatus('on', '已连接 DSH（127.0.0.1:' + port + '）')
+      socket.send(
+        JSON.stringify({
+          type: 'hello',
+          pluginVersion: '1.0.0',
+          context: lastContext || null,
+        }),
+      )
+    }
+
+    socket.onmessage = function (event) {
+      var msg = null
+      try {
+        msg = JSON.parse(event.data)
+      } catch (_) {
+        return
+      }
+      if (!msg) return
+      if (msg.type === 'rpc' && msg.id) {
+        sendToSandbox({ type: 'rpc', id: msg.id, method: msg.method, params: msg.params || {} })
+      } else if (msg.type === 'welcome') {
+        hint.textContent = 'DSH 已就绪'
+      }
+    }
+
+    socket.onclose = function (event) {
+      connected = false
+      var reason = event && event.reason ? '：' + event.reason : ''
+      if (event && event.code === 4001) {
+        return // 主动换端口重连
+      }
+      setStatus('off', 'DSH 未连接' + reason + '，2 秒后重试')
+      scheduleRetry()
+    }
+
+    socket.onerror = function () {
+      /* onclose 会处理 */
+    }
+  }
+
+  function scheduleRetry() {
+    clearTimeout(retryTimer)
+    retryTimer = setTimeout(connect, 2000)
+  }
+
+  function send(message) {
+    if (!connected || !socket || socket.readyState !== 1) return false
+    try {
+      socket.send(JSON.stringify(message))
+      return true
+    } catch (_) {
+      return false
+    }
+  }
+
+  /* ------------------------------ 沙箱通信 ------------------------------ */
+
+  function sendToSandbox(message) {
+    if (sandboxReady) {
+      parent.postMessage({ pluginMessage: message }, '*')
+    } else {
+      pending.push(message)
+    }
+  }
+
+  window.addEventListener('message', function (event) {
+    var msg = event.data && event.data.pluginMessage
+    if (!msg || typeof msg !== 'object') return
+    if (msg.type === 'context') {
+      sandboxReady = true
+      lastContext = msg
+      renderContext(msg)
+      send({ type: 'context', context: msg })
+      flushPending()
+    } else if (msg.type === 'rpc-result') {
+      send({ type: 'rpc-result', id: msg.id, ok: msg.ok, result: msg.result, error: msg.error })
+    }
+  })
+
+  function flushPending() {
+    var items = pending
+    pending = []
+    items.forEach(function (item) {
+      sendToSandbox(item)
+    })
+  }
+
+  /* ------------------------------- 渲染 ------------------------------- */
+
+  function setStatus(kind, text) {
+    dot.className = 'dot ' + (kind === 'on' ? 'on' : kind === 'off' ? 'off' : '')
+    statusText.textContent = text
+  }
+
+  function renderContext(context) {
+    list.textContent = ''
+    var selection = context.selection || []
+    if (!selection.length) {
+      var empty = document.createElement('div')
+      empty.className = 'muted'
+      empty.textContent = '当前没有选中图层。请在画布中选中目标画板或元素。'
+      list.appendChild(empty)
+      return
+    }
+    selection.forEach(function (node) {
+      var item = document.createElement('div')
+      item.className = 'item'
+      var title = document.createElement('div')
+      var name = document.createElement('b')
+      name.textContent = node.name || '(未命名)'
+      title.appendChild(name)
+      var type = document.createElement('span')
+      type.className = 'meta'
+      type.textContent = '  ' + node.type
+      title.appendChild(type)
+      item.appendChild(title)
+      var id = document.createElement('div')
+      id.className = 'meta'
+      id.textContent = node.id
+      item.appendChild(id)
+      list.appendChild(item)
+    })
+  }
+
+  /* ------------------------------- 启动 ------------------------------- */
+  parent.postMessage({ pluginMessage: { type: 'ui-ready' } }, '*')
+  connect()
+})()
+    </script>
+  </body>
+</html>
