@@ -15,6 +15,7 @@ jsDesign.showUI(__html__, { width: 380, height: 470 })
 jsDesign.ui.onmessage = function (msg) {
   if (!msg || typeof msg !== 'object') return
   if (msg.type === 'ui-ready') {
+    post({ type: 'ready' })
     postContext()
     return
   }
@@ -59,19 +60,7 @@ function post(message) {
 
 function postContext() {
   try {
-    var page = jsDesign.currentPage
-    var selection = (page && page.selection) || []
-    post({
-      type: 'context',
-      documentName: jsDesign.root ? jsDesign.root.name : '',
-      documentId: jsDesign.root ? jsDesign.root.id : '',
-      pageName: page ? page.name : '',
-      pageId: page ? page.id : '',
-      selectionCount: selection.length,
-      selection: selection.slice(0, 20).map(function (n) {
-        return { id: n.id, name: n.name, type: n.type }
-      }),
-    })
+    post({ type: 'context', context: getContext() })
   } catch (_) {
     /* ignore */
   }
