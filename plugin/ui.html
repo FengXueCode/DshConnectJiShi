@@ -55,26 +55,26 @@
   /* ---------- 头部 ---------- */
   .head {
     display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    padding: 17px 18px 13px;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 8px;
   }
 
   .mark {
     flex: none;
-    width: 27px;
-    height: 27px;
+    width: 22px;
+    height: 22px;
     display: grid;
     place-items: center;
     border: 1px solid var(--line-strong);
-    border-radius: 9px;
+    border-radius: 7px;
     background: var(--card);
     box-shadow: 0 1px 2px rgba(20, 22, 26, 0.04);
   }
 
   .mark svg {
-    width: 17px;
-    height: 17px;
+    width: 14px;
+    height: 14px;
     fill: none;
     stroke: var(--accent);
     stroke-width: 1.6;
@@ -84,22 +84,21 @@
 
   .head-text {
     min-width: 0;
-    padding-top: 1px;
   }
 
   h1 {
     margin: 0;
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 650;
     letter-spacing: 0.01em;
     line-height: 1.2;
   }
 
   .kicker {
-    margin: 5px 0 0;
+    margin: 3px 0 0;
     font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 0.14em;
+    font-size: 8px;
+    letter-spacing: 0.12em;
     color: var(--ink-faint);
   }
 
@@ -114,21 +113,21 @@
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 9px 5px 8px;
+    gap: 4px;
+    padding: 4px 7px;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 9px;
     line-height: 1;
     color: var(--ink-soft);
     white-space: nowrap;
   }
 
   .pill .dot {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
     background: currentColor;
   }
@@ -153,8 +152,8 @@
   .port {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 18px 4px;
+    gap: 8px;
+    padding: 8px 12px 2px;
   }
 
   .port label {
@@ -165,14 +164,14 @@
 
   .port input {
     margin-left: auto;
-    width: 104px;
-    padding: 6px 9px;
+    width: 78px;
+    padding: 4px 6px;
     border: 1px solid var(--line-strong);
-    border-radius: 7px;
+    border-radius: 6px;
     background: var(--card);
     color: var(--ink);
     font-family: var(--mono);
-    font-size: 12px;
+    font-size: 11px;
     text-align: left;
     transition: border-color 0.16s, box-shadow 0.16s;
   }
@@ -189,19 +188,19 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
-    padding-top: 4px;
+    padding-top: 2px;
   }
 
   .sel-head {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    padding: 14px 18px 8px;
+    gap: 6px;
+    padding: 8px 12px 5px;
   }
 
   .sel-head h2 {
     margin: 0;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     letter-spacing: 0.08em;
     color: var(--ink-soft);
@@ -209,10 +208,10 @@
 
   .count {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 9.5px;
     line-height: 1.5;
-    padding: 0 6px;
-    border-radius: 5px;
+    padding: 0 5px;
+    border-radius: 4px;
     background: rgba(20, 22, 26, 0.06);
     color: var(--ink-soft);
   }
@@ -221,11 +220,11 @@
     flex: 1;
     min-height: 0;
     margin: 0;
-    padding: 0 12px 10px;
+    padding: 0 8px 8px;
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -242,10 +241,10 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 8px;
-    padding: 8px;
+    gap: 6px;
+    padding: 5px 6px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 6px;
     animation: rise 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
     animation-delay: calc(var(--i) * 28ms);
     transition: background 0.16s, border-color 0.16s, box-shadow 0.16s;
@@ -259,17 +258,17 @@
 
   .chip {
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 8px;
     letter-spacing: 0.06em;
-    padding: 3px 5px;
-    border-radius: 5px;
+    padding: 2px 4px;
+    border-radius: 4px;
     border: 1px solid rgba(42, 107, 255, 0.18);
     background: var(--accent-soft);
     color: var(--accent);
   }
 
   .name {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -278,7 +277,7 @@
 
   .oid {
     font-family: var(--mono);
-    font-size: 9.5px;
+    font-size: 8.5px;
     color: var(--ink-faint);
   }
 
@@ -288,17 +287,17 @@
   }
 
   .empty {
-    margin: 6px 18px 0;
-    padding: 24px 16px;
+    margin: 4px 12px 0;
+    padding: 14px 10px;
     border: 1px dashed var(--line-strong);
-    border-radius: 12px;
+    border-radius: 9px;
     background: linear-gradient(180deg, rgba(20, 22, 26, 0.015), transparent);
     text-align: center;
   }
 
   .empty svg {
-    width: 22px;
-    height: 22px;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: var(--line-strong);
     stroke-width: 1.6;
@@ -307,17 +306,17 @@
   }
 
   .empty p {
-    margin: 10px 0 0;
-    font-size: 12px;
+    margin: 6px 0 0;
+    font-size: 11.5px;
     font-weight: 500;
     color: var(--ink);
   }
 
   .empty span {
     display: block;
-    margin-top: 6px;
-    font-size: 11px;
-    line-height: 1.65;
+    margin-top: 3px;
+    font-size: 10.5px;
+    line-height: 1.45;
     color: var(--ink-faint);
   }
 
@@ -325,8 +324,8 @@
   .foot {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 11px 18px;
+    gap: 8px;
+    padding: 7px 12px;
     border-top: 1px solid var(--line);
     background: rgba(255, 255, 255, 0.45);
   }
@@ -334,22 +333,22 @@
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 11px;
+    gap: 4px;
+    padding: 5px 8px;
     border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    border-radius: 6px;
     background: var(--card);
     color: var(--ink);
     font-family: var(--sans);
-    font-size: 11.5px;
+    font-size: 10.5px;
     font-weight: 600;
     cursor: pointer;
     transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
   }
 
   .btn svg {
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -367,9 +366,9 @@
 
   .hint {
     margin-left: auto;
-    max-width: 58%;
+    max-width: 60%;
     font-family: var(--mono);
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0.02em;
     line-height: 1.5;
     color: var(--ink-faint);
